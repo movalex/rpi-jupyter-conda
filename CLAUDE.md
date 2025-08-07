@@ -34,8 +34,8 @@ docker buildx build --platform linux/arm64,linux/arm/v7 --tag rpi-jupyter-modern
 # Using Docker Compose
 docker-compose up -d
 
-# Using Docker Compose with HTTPS proxy
-docker-compose --profile with-proxy up -d
+# Using Docker Compose (nginx proxy currently commented out)
+# docker-compose --profile with-proxy up -d
 ```
 
 ## Architecture
@@ -72,10 +72,10 @@ Pre-installed packages include:
 
 ## Development Notes
 
-### File Structure Discrepancy
-- Documentation references `Dockerfile.modern` but the actual file is `Dockerfile`
-- The docker-compose.yml references `dockerfile: Dockerfile.modern` but should use `Dockerfile`
-- The build.sh script defaults to `Dockerfile.modern` but should default to `Dockerfile`
+### Build Configuration
+- Uses main `Dockerfile` for container definition
+- Multi-platform build support with buildx for ARM64 and ARMv7
+- Nginx reverse proxy service commented out (requires nginx.conf configuration)
 
 ### Legacy vs Modern
 - Modern version (this codebase): Python 3.11, pip-based, ~800MB
