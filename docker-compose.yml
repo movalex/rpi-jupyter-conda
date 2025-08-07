@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  jupyter:
+    build: 
+      context: .
+      dockerfile: Dockerfile.modern
+    container_name: rpi-jupyter-modern
+    init: true
+    ports:
+      - "8888:8888"
+    volumes:
+      - ./work:/home/jovyan/work
+      - /etc/localtime:/etc/localtime:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8888/api"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Optional: Add a reverse proxy for HTTPS
+  nginx:
+    image: nginx:alpine
+    container_name: jupyter-proxy
+    ports:
+      - "443:443"
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - jupyter
+    restart: unless-stopped
+    profiles:
+      - with-proxy
