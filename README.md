@@ -1,73 +1,327 @@
 # rpi-jupyter-conda
 
-Minimal Jupyter Notebook for Raspberry Pi with Python 3.6.6
+Modern Jupyter Lab Container for Raspberry Pi with Python 3.11
 ----------
-To have your own Jupyter Notebook Server running 24/7 on Raspberry Pi. If connected to your router, with port forwarding and DDNS set up, you can carry out your Jupyter tasks on the move.
+Run your own Jupyter Lab Server 24/7 on Raspberry Pi. Perfect for data science, IoT projects, and remote development. With port forwarding and DDNS, access your lab from anywhere.
 
-This is a minimal Jupyter notebook server with Python 3.6.6 installed with [Berryconda3](https://github.com/jjhelmus/berryconda) and [resin/rpi-raspbian:latest](https://hub.docker.com/r/resin/rpi-raspbian/) as base image. JupyterLab is also installed. To use Lab interface just replace `tree` with `lab` in notebook URL. 
+This is a modern, secure Jupyter Lab container with Python 3.11 optimized for Raspberry Pi devices. Built with security and performance in mind.
 
-* Minimal function Jupyter notebook 5.2.x installation
-* Conda based Python 3.6.6 for Raspberry pi
-* Unprivileged user jovyan in group users (gid=100) with ownership over `/home/jovyan` and `/opt/conda`
-* [Tini](https://github.com/krallin/tini) 0.18.0 as the container entrypoint
+## ✨ Key Features
 
-These packages are installed:
+* 🐍 **Python 3.11** - Latest stable Python with performance improvements
+* 🔬 **JupyterLab 4.x** - Modern web-based interactive development environment  
+* 🛡️ **Security Focused** - Non-root user, health checks, updated dependencies
+* 🏗️ **Multi-Architecture** - Supports ARM64 and ARMv7 (Pi 3/4/5)
+* 📦 **Scientific Stack** - NumPy, Pandas, Matplotlib, Scikit-learn pre-installed
+* 🤖 **Raspberry Pi Ready** - GPIO, camera, and sensor libraries included
+* 🐳 **Modern Docker** - Multi-stage builds, health checks, proper labeling
+* 📁 **Persistent Storage** - Easy volume mounting for your projects
 
-    locales ca-certificates wget bzip2 vim fonts_liberation
+## 📋 Requirements
 
-### Installing
+* Raspberry Pi 3/4/5 or compatible ARM device
+* Docker Engine 20.10+ (BuildKit support recommended)
+* 2GB+ RAM (4GB+ recommended for data science workloads)
 
-Of course, first you will need to install Docker on your Raspberry Pi:
+## 🚀 Quick Start
 
-    curl -sSL https://get.docker.com | sh
-   
-Then pull the container:
+### Simple Docker Run
 
-    docker pull movalex/rpi-jupyter-conda:latest
+First, install Docker on your Raspberry Pi:
 
-Run in detached mode:
+```bash
+curl -sSL https://get.docker.com | sh
+```
 
-    docker run -d -p 8888:8888 movalex/rpi-jupyter-conda
+Then pull and run the container:
 
-Now you can access your notebook at `http://<docker host IP address>:8888`
+```bash
+# Pull the latest image
+docker pull movalex/rpi-jupyter-conda:latest
 
-### Configuration
-The image already has following configuration, so 'open browser' option is disabled and your notebook is accessible from any ip:
+# Simple run
+docker run -d --init -p 8888:8888 movalex/rpi-jupyter-conda:latest
 
-* `c.NotebookApp.open_browser = False`
-* `c.NotebookApp.ip = '*'`
+# With persistent storage (recommended)
+docker run -d --init -p 8888:8888 \
+  -v $HOME/jupyter-work:/home/jovyan/work \
+  movalex/rpi-jupyter-conda:latest
+```
 
-If you would like to change configuration, create your own `jupyter_notebook_config.py` (or use sample file from this repository), place it to `$HOME/.jupyter` folder and link it to docker volume. Run the following to map a local config file to the container:
+### Using the Build Scripts
 
-    docker run -it -p 8888:8888 -v <path to your config file>:/home/jovyan/.jupyter/jupyter_notebook_config.py movalex/rpi-jupyter-conda
+For building from source or using the included convenience scripts:
 
-To add a password for your notebook, you can alter `c.NotebookApp.password = ''` section in config file. You can add password later after jupyter is installed. Just run 
+```bash
+# Build the image locally
+./build.sh
 
-    from IPython.lib import passwd
-    passwd()
+# Run with defaults
+./run.sh
 
-in Python Jupyter notebook to generate new password, and add output as a value of `c.NotebookApp.password`.
+# Run with custom settings
+./run.sh my-jupyter-image my-container 8889 /path/to/work
+```
 
-The notebook will run under unpriviledged user `jovyan` (uid=1000) with ownership of `/home/jovyan` and `opt/conda`. If you want to mount your default working directory on the host to preserve work even when notebook is not running or destroyed, use additional `-v` option:
+### Using Docker Compose (Recommended)
 
-    docker run -it docker run -it -p <host port>:<dest port> -v <path to your config file>:/home/jovyan/.jupyter/jupyter_notebook_config.py -v /some/host/folder/for/work:/home/jovyan/work  movalex/rpi-jupyter-conda
-    
-### Login to bash session
+```bash
+# Start Jupyter Lab
+docker-compose up -d
 
-To login a bash session use:
+# View logs
+docker-compose logs -f
 
-    docker exec -it <container id> /bin/bash
+# Stop services
+docker-compose down
+```
 
-If you want to start bash session with root accesss so you could do more, use this command:
+Now access your Jupyter Lab at `http://<raspberry-pi-ip>:8888`
 
-    docker exec -it -u 0 <container id> /bin/bash
-    
-### Using Python 2 kernel
+## 📦 Included Scientific Packages
 
-This Docker container has only Python 3 kernel. If you still need Python2, you can add Python2 Conda environment and add it to Jupyter with `ipykernel` module. But since this module requires `gcc` and `libzmq3`, you'll need to install them first in priviledged bash session.
+### Core Data Science Stack
+- **NumPy** 1.24.x - Numerical computing foundation
+- **Pandas** 2.0.x - Data manipulation and analysis  
+- **Matplotlib** 3.7.x - Plotting and visualization
+- **Seaborn** 0.12.x - Statistical data visualization
+- **SciPy** 1.11.x - Scientific computing algorithms
+- **Scikit-learn** 1.3.x - Machine learning library
 
-IMHO better solution would be using [this datascience container](https://github.com/movalex/rpi-jupyter-julia) with all necessary libraries (and many others) pre-installed. [Here](https://github.com/movalex/rpi-jupyter-julia/blob/master/README.md#python2-kernel) you can read how to add Python2 kernel to Jupyter Notebook.
+### Interactive & Visualization  
+- **Plotly** 5.15.x - Interactive plots and dashboards
+- **IPywidgets** 8.1.x - Interactive notebook widgets
 
-[![Anaconda-Server Badge](https://img.shields.io/badge/Anaconda%20Cloud-3.6.6-blue.svg?style=flat-square)](https://anaconda.org/rpi/python)
-[![Anaconda-Server Badge](https://img.shields.io/badge/Platforms-linux--armv6l,linux--armv7l-orange.svg?style=flat-square)](https://anaconda.org/rpi/python)
-[![Anaconda-Server Badge](https://img.shields.io/badge/Install%20with-conda-green.svg?style=flat-square)](https://conda.anaconda.org/rpi)
+### Raspberry Pi Hardware Support
+- **RPi.GPIO** - GPIO pin control
+- **gpiozero** - Simple GPIO interface  
+- **picamera2** - Camera module support
+- **sense-hat** - Sense HAT sensor support
+
+### Web & Utilities
+- **Requests** 2.31.x - HTTP client library
+- **BeautifulSoup4** 4.12.x - Web scraping toolkit
+
+## ⚙️ Configuration
+
+The container uses modern JupyterLab configuration with sensible defaults:
+
+* **Default Interface**: JupyterLab (not classic notebook)  
+* **Port**: 8888
+* **Authentication**: Disabled by default (suitable for local development)
+* **Working Directory**: `/home/jovyan/work`
+* **User**: `jovyan` (UID 1000, GID 100) - unprivileged for security
+
+### Custom Configuration
+
+To use your own Jupyter configuration file:
+
+```bash
+docker run -d -p 8888:8888 \
+  -v /path/to/your/jupyter_lab_config.py:/home/jovyan/.jupyter/jupyter_lab_config.py:ro \
+  movalex/rpi-jupyter-conda:latest
+```
+
+### Adding Password Protection
+
+For production use, add password protection:
+
+1. **Generate password hash** in any Python environment:
+```python
+from jupyter_server.auth import passwd
+passwd()  # Enter your desired password when prompted
+```
+
+2. **Create or update config file** with the generated hash:
+```python
+c.ServerApp.password = 'argon2:$argon2id...'  # Your generated hash  
+c.ServerApp.token = ''  # Disable token when using password
+c.ServerApp.ip = '0.0.0.0'
+c.ServerApp.allow_origin = '*'
+c.ServerApp.open_browser = False
+```
+
+3. **Mount the config file** when running:
+```bash
+docker run -d -p 8888:8888 \
+  -v /path/to/jupyter_lab_config.py:/home/jovyan/.jupyter/jupyter_lab_config.py \
+  movalex/rpi-jupyter-conda:latest
+```
+
+## 📁 Volume Mounts & Persistent Storage
+
+### Basic Persistent Storage
+```bash
+docker run -d -p 8888:8888 \
+  -v $HOME/jupyter-work:/home/jovyan/work \
+  movalex/rpi-jupyter-conda:latest
+```
+
+### Comprehensive Setup with Multiple Mounts
+```bash
+docker run -d --init --name jupyter-rpi -p 8888:8888 \
+  -v $HOME/jupyter-work:/home/jovyan/work \
+  -v /etc/localtime:/etc/localtime:ro \
+  -v $HOME/.jupyter:/home/jovyan/.jupyter \
+  --restart unless-stopped \
+  movalex/rpi-jupyter-conda:latest
+```
+
+### For GPIO Access (Hardware Projects)
+```bash
+docker run -d --privileged \
+  -v /dev:/dev \
+  -p 8888:8888 \
+  -v $HOME/jupyter-work:/home/jovyan/work \
+  movalex/rpi-jupyter-conda:latest
+```
+
+## 🔧 Container Management
+
+### Access Container Shell
+```bash
+# Regular user access
+docker exec -it <container-name> /bin/bash
+
+# Root access (for system maintenance)
+docker exec -it -u 0 <container-name> /bin/bash
+```
+
+### View Logs
+```bash
+# Follow logs in real-time
+docker logs -f <container-name>
+
+# Show recent logs
+docker logs --tail 50 <container-name>
+```
+
+### Container Health Check
+```bash
+# Check container status and health
+docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
+
+# Detailed health information
+docker inspect --format='{{json .State.Health}}' <container-name>
+```
+## 🔒 Security & Production Deployment
+
+### Development vs Production
+
+**Development (Default)**
+- No authentication required
+- Suitable for local development only
+- Direct access via HTTP
+
+**Production Setup**  
+1. **Enable Authentication** (password or token)
+2. **Use HTTPS** with reverse proxy (nginx)  
+3. **Configure Firewall** to restrict access
+4. **Regular Updates** of base image and packages
+
+### HTTPS with Nginx (Recommended for Production)
+```bash
+# Use the included docker-compose with nginx profile
+docker-compose --profile with-proxy up -d
+```
+
+## 🧪 Building from Source
+
+### Single Architecture Build
+```bash
+docker build -t rpi-jupyter-conda:latest .
+```
+
+### Multi-Architecture Build (Advanced)
+```bash
+# Create buildx builder  
+docker buildx create --name multiarch --use
+docker buildx inspect multiarch --bootstrap
+
+# Build for multiple ARM platforms
+docker buildx build \
+  --platform linux/arm64,linux/arm/v7 \
+  --tag rpi-jupyter-conda:latest \
+  --push .
+```
+
+## 🩺 Troubleshooting
+
+### Container Won't Start
+```bash
+# Check logs for errors
+docker logs <container-name>
+
+# Verify port availability
+sudo netstat -tlnp | grep :8888
+```
+
+### Permission Issues
+```bash
+# Fix ownership of work directory
+sudo chown -R 1000:100 /path/to/work
+
+# Run with explicit user mapping
+docker run --user 1000:100 ...
+```
+
+### Memory Issues on Raspberry Pi
+```bash
+# Check available memory
+free -h
+
+# Increase swap if needed (for intensive workloads)
+sudo dphys-swapfile swapoff
+sudo nano /etc/dphys-swapfile  # Increase CONF_SWAPSIZE to 2048
+sudo dphys-swapfile setup
+sudo dphys-swapfile swapon
+```
+
+### GPIO/Hardware Access Issues
+```bash
+# Ensure privileged mode for GPIO
+docker run --privileged -v /dev:/dev ...
+
+# Check GPIO permissions
+ls -la /dev/gpio*
+```
+
+## 🆚 What's New in This Version
+
+| Feature | Legacy (v1.x) | Modern (v2.x) |
+|---------|---------------|---------------|
+| **Base Image** | balena/rpi-raspbian | python:3.11-slim-bullseye |
+| **Python Version** | 3.6.6 | 3.11.x |
+| **Package Manager** | BerryConda 2.0.0 | pip (lighter, faster) |
+| **Jupyter** | Notebook 5.x | JupyterLab 4.x |
+| **Init System** | Tini 0.18.0 | Tini 0.19.0 |
+| **Security** | Basic | Enhanced (health checks, non-root) |
+| **Image Size** | ~1.5GB | ~800MB |
+| **Architectures** | ARMv7 only | ARM64 + ARMv7 |
+| **Performance** | Good | Significantly improved |
+
+## 🤝 Contributing
+
+1. Fork this repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Make your changes
+4. Test on actual Raspberry Pi hardware  
+5. Commit your changes (`git commit -m 'Add amazing feature'`)
+6. Push to the branch (`git push origin feature/amazing-feature`)
+7. Open a Pull Request
+
+## 📄 License
+
+This project maintains the same license terms as the original repository.
+
+## 🙏 Acknowledgments
+
+- Original work by Alex Bogomolov
+- BerryConda project (legacy support)  
+- Jupyter Project for the excellent platform
+- Raspberry Pi Foundation for amazing hardware
+- Docker community for containerization best practices
+
+---
+
+**Need the legacy version?** The original Python 3.6.6 + BerryConda version is still available in the `legacy` branch.
