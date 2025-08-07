@@ -4,7 +4,7 @@ services:
   jupyter:
     build: 
       context: .
-      dockerfile: Dockerfile.modern
+      dockerfile: Dockerfile
     container_name: rpi-jupyter-modern
     init: true
     ports:
