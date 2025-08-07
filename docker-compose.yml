@@ -21,17 +21,17 @@ services:
       start_period: 40s
 
   # Optional: Add a reverse proxy for HTTPS
-  nginx:
-    image: nginx:alpine
-    container_name: jupyter-proxy
-    ports:
-      - "443:443"
-      - "80:80"
-    volumes:
-      - ./nginx.conf:/etc/nginx/nginx.conf:ro
-      - ./ssl:/etc/nginx/ssl:ro
-    depends_on:
-      - jupyter
-    restart: unless-stopped
-    profiles:
-      - with-proxy
+  # nginx:
+  #   image: nginx:alpine
+  #   container_name: jupyter-proxy
+  #   ports:
+  #     - "443:443"
+  #     - "80:80"
+  #   volumes:
+  #     - ./nginx.conf:/etc/nginx/nginx.conf:ro
+  #     - ./ssl:/etc/nginx/ssl:ro
+  #   depends_on:
+  #     - jupyter
+  #   restart: unless-stopped
+  #   profiles:
+  #     - with-proxy
